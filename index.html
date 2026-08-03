@@ -1,0 +1,374 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<title>8월 월중행사 및 계획표 </title>
+<link href="https://cdn.jsdelivr.net/gh/sun-typeface/SUITE@2/fonts/variable/woff2/SUITE-Variable.css" rel="stylesheet">
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Jua&family=Hi+Melody&family=Noto+Sans+KR:wght@400;500;700&display=swap');
+
+  :root{
+    --theme:#e0812c;
+    --theme-deep:#a85c1c;
+    --theme-tint:#fbe8d2;
+    --sun:#d94550;
+    --ink:#242424;
+    --sub:#8d8d8d;
+    --line:#eee2d2;
+  }
+
+  *{ box-sizing:border-box; }
+  html,body{ margin:0; padding:0; }
+  body{
+    padding:48px 20px;
+    font-family:'SUITE Variable',sans-serif; color:var(--ink);
+    display:flex; justify-content:center;
+    background:
+      radial-gradient(circle at 8% 10%, #ffd9a8 0%, transparent 40%),
+      radial-gradient(circle at 92% 8%, #ffe6b8 0%, transparent 42%),
+      radial-gradient(circle at 15% 92%, #ffc9b0 0%, transparent 42%),
+      radial-gradient(circle at 90% 90%, #ffe0c2 0%, transparent 45%),
+      #ffffff;
+    min-height:100vh;
+    position:relative;
+    overflow-x:hidden;
+  }
+
+  .blob{ position:fixed; border-radius:50%; filter:blur(60px); opacity:.88; z-index:0; transition:transform 0.6s cubic-bezier(0.22,1,0.36,1); will-change:transform; }
+
+  .vignette{
+    position:fixed; inset:0; z-index:0; pointer-events:none;
+    background:radial-gradient(ellipse at center, rgba(255,255,255,0) 0%, rgba(255,255,255,0) 50%, #ffffff 85%);
+  }
+  .blob.b1{ width:260px; height:260px; background:#ffb46b; top:-60px; left:5%; }
+  .blob.b2{ width:220px; height:220px; background:#ffcf8a; top:20%; right:-60px; }
+  .blob.b3{ width:240px; height:240px; background:#ff9d7a; bottom:-60px; left:35%; }
+
+  .calendar{
+    position:relative; z-index:1;
+    width:100%; max-width:1220px;
+    background:rgba(255,255,255,0.42);
+    border:1px solid rgba(255,255,255,0.8);
+    border-radius:24px;
+    padding:28px 30px 32px;
+    backdrop-filter:blur(18px); -webkit-backdrop-filter:blur(18px);
+    box-shadow:0 20px 50px rgba(180,110,40,0.14);
+  }
+
+  .cal-header{
+    display:flex; align-items:baseline; justify-content:space-between;
+    margin-bottom:20px;
+  }
+  .cal-header .month, .cal-header .year{
+    font-family:'SUITE Variable',sans-serif; font-weight:800; font-size:50px; color:var(--theme-deep);
+    letter-spacing:1px;
+    text-shadow:0 1px 0 rgba(255,255,255,0.6);
+  }
+
+  .weekday-row{
+    display:grid; grid-template-columns:repeat(7,1fr); gap:8px;
+    margin-bottom:8px;
+  }
+  .weekday-row div{
+    text-align:center; padding:11px 0; color:#fff;
+    font-family:'SUITE Variable',sans-serif; font-weight:700; font-size:16px; letter-spacing:1px;
+    background:linear-gradient(135deg, var(--theme), #d6721e);
+    border-radius:12px;
+    box-shadow:0 4px 10px rgba(180,100,30,0.25);
+  }
+
+  .week-row{
+    position:relative;
+    display:grid; grid-template-columns:repeat(7,1fr); gap:8px;
+    margin-bottom:8px;
+  }
+
+  .day-cell{
+    min-height:150px;
+    padding:9px 9px 30px 9px;
+    border-radius:14px;
+    background:rgba(255,255,255,0.72);
+    border:1px solid rgba(255,255,255,0.85);
+    box-shadow:0 4px 12px rgba(150,90,30,0.06);
+  }
+  .day-cell.empty{
+    background:rgba(255,255,255,0.28);
+    border:1px solid rgba(255,255,255,0.5);
+    box-shadow:none;
+  }
+
+  .day-num{
+    font-family:'SUITE Variable',sans-serif; font-size:20px; font-weight:700; color:var(--ink); margin-bottom:6px;
+  }
+  .day-cell.sun{ background:rgba(255,240,238,0.78); }
+  .day-cell.sun .day-num{ color:var(--sun); }
+  .day-cell.sat{ background:rgba(255,242,228,0.8); }
+  .day-cell.sat .day-num{ color:var(--theme-deep); }
+
+  .ev-list{ list-style:none; margin:0; padding:0; }
+  .ev-list li{
+    font-size:13px; line-height:1.6; color:var(--ink);
+    padding-left:9px; position:relative;
+  }
+  .ev-list li::before{
+    content:'•'; position:absolute; left:0; color:var(--sub);
+  }
+  .day-cell.sun .ev-list li{ color:var(--sun); }
+  .day-cell.sat .ev-list li{ color:var(--theme-deep); }
+
+  .banner{
+    position:absolute;
+    bottom:6px;
+    left:calc(14.29% + 5px); width:calc(42.86% - 10px);
+    background:rgba(224,129,44,0.52);
+    border:1px solid rgba(255,255,255,0.55);
+    color:#fff;
+    font-family:'SUITE Variable',sans-serif; font-size:14.5px; font-weight:700;
+    text-align:center;
+    padding:7px 8px;
+    border-radius:12px;
+    z-index:10;
+    backdrop-filter:blur(6px);
+    box-shadow:0 4px 10px rgba(150,90,30,0.20);
+  }
+
+  @media (max-width:720px){
+    .day-cell{ min-height:110px; padding:7px 7px 26px 7px; }
+    .cal-header .month, .cal-header .year{ font-size:28px; }
+    .weekday-row div{ font-size:11px; padding:8px 0; }
+    .ev-list li{ font-size:9.5px; }
+    .calendar{ padding:18px 14px 20px; }
+    .banner{ font-size:9px; padding:4px 3px; border-radius:8px; line-height:1.3; }
+  }
+  @media (max-width:420px){
+    .week-row, .weekday-row{ gap:3px; }
+    .day-cell{ padding:4px; border-radius:8px; }
+    .day-num{ font-size:13px; margin-bottom:2px; }
+    .day-cell{ min-height:100px; padding:4px 4px 20px 4px; }
+    .weekday-row div{ font-size:9px; padding:6px 0; border-radius:6px; }
+    .cal-header .month, .cal-header .year{ font-size:20px; }
+    .banner{ font-size:7.5px; padding:3px 2px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="blob b1"></div><div class="blob b2"></div><div class="blob b3"></div>
+<div class="vignette"></div>
+
+<div class="calendar">
+
+  <div class="cal-header">
+    <div class="month">8. August</div>
+    <div class="year">2026</div>
+  </div>
+
+  <div class="weekday-row">
+    <div>SUN</div><div>MON</div><div>TUE</div><div>WED</div><div>THU</div><div>FRI</div><div>SAT</div>
+  </div>
+
+  <div class="week-row">
+    <div class="day-cell empty"></div>
+    <div class="day-cell empty"></div>
+    <div class="day-cell empty"></div>
+    <div class="day-cell empty"></div>
+    <div class="day-cell empty"></div>
+    <div class="day-cell empty"></div>
+    <div class="day-cell sat">
+      <div class="day-num">1</div>
+      <ul class="ev-list">
+        <li>은혜창고 쿨러즈 캠프</li>
+      </ul>
+    </div>
+
+    <div class="banner" style="left:calc(71.43% + 5px); width:calc(28.57% - 10px);">드림빅 필리핀 봉사활동(고1)</div>
+  </div>
+
+  <div class="week-row">
+    <div class="day-cell sun">
+      <div class="day-num">2</div>
+      <ul class="ev-list">
+        <li>따손 생일잔치</li>
+      </ul>
+    </div>
+    <div class="day-cell">
+      <div class="day-num">3</div>
+    </div>
+    <div class="day-cell">
+      <div class="day-num">4</div>
+      <ul class="ev-list">
+        <li>고등학교 개학</li>
+        <li>B동 물놀이</li>
+        <li>A1 하계캠프</li>
+      </ul>
+    </div>
+    <div class="day-cell">
+      <div class="day-num">5</div>
+    </div>
+    <div class="day-cell">
+      <div class="day-num">6</div>
+      <ul class="ev-list">
+        <li>노는 예술</li>
+      </ul>
+    </div>
+    <div class="day-cell">
+      <div class="day-num">7</div>
+      <ul class="ev-list">
+        <li>양육상황점검 및 인권점검</li>
+      </ul>
+    </div>
+    <div class="day-cell sat">
+      <div class="day-num">8</div>
+      <ul class="ev-list">
+        <li>꿈나무 체육대회 서울훈련</li>
+        <li>은혜창고 뮤지컬 관람(그날들)</li>
+      </ul>
+    </div>
+
+    <div class="banner" style="left:3%; width:94%;">드림빅 필리핀 봉사활동(고1) 계속 · 7/31~8/8</div>
+  </div>
+
+  <div class="week-row">
+    <div class="day-cell sun">
+      <div class="day-num">9</div>
+    </div>
+    <div class="day-cell">
+      <div class="day-num">10</div>
+    </div>
+    <div class="day-cell">
+      <div class="day-num">11</div>
+      <ul class="ev-list">
+        <li>중학교 개학</li>
+      </ul>
+    </div>
+    <div class="day-cell">
+      <div class="day-num">12</div>
+    </div>
+    <div class="day-cell">
+      <div class="day-num">13</div>
+      <ul class="ev-list">
+        <li>노는예술(시청자 미디어 재단 견학)</li>
+        <li>건강보험공단 온누리 상품권 행사</li>
+      </ul>
+    </div>
+    <div class="day-cell">
+      <div class="day-num">14</div>
+      <ul class="ev-list">
+        <li>하반기 소방모의훈련</li>
+        <li>꿈나무 체육대회 테르메덴</li>
+      </ul>
+    </div>
+    <div class="day-cell sat">
+      <div class="day-num">15</div>
+    </div>
+
+    <div class="banner">꿈나무 체육대회 2박 3일</div>
+  </div>
+
+  <div class="week-row">
+    <div class="day-cell sun">
+      <div class="day-num">16</div>
+    </div>
+    <div class="day-cell">
+      <div class="day-num">17</div>
+    </div>
+    <div class="day-cell">
+      <div class="day-num">18</div>
+      <ul class="ev-list">
+        <li>중학교 개학</li>
+        <li>마임빌리지</li>
+      </ul>
+    </div>
+    <div class="day-cell">
+      <div class="day-num">19</div>
+      <ul class="ev-list">
+        <li>초등학교개학</li>
+      </ul>
+    </div>
+    <div class="day-cell">
+      <div class="day-num">20</div>
+	  <ul class="ev-list">
+        <li>노는예술</li>
+      </ul>
+    </div>
+    <div class="day-cell">
+      <div class="day-num">21</div>
+    </div>
+    <div class="day-cell sat">
+      <div class="day-num">22</div>
+	  <ul class="ev-list">
+        <li>축구 교실</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="week-row">
+    <div class="day-cell sun">
+      <div class="day-num">23</div>
+    </div>
+    <div class="day-cell">
+      <div class="day-num">24</div>
+    </div>
+    <div class="day-cell">
+      <div class="day-num">25</div>
+    </div>
+    <div class="day-cell">
+      <div class="day-num">26</div>
+    </div>
+    <div class="day-cell">
+      <div class="day-num">27</div>
+	    <ul class="ev-list">
+        <li>노는예술</li>
+      </ul>
+    </div>
+    <div class="day-cell">
+      <div class="day-num">28</div>
+      <ul class="ev-list">
+        <li>더사랑 데이</li>
+      </ul>
+    </div>
+    <div class="day-cell sat">
+      <div class="day-num">29</div>
+    </div>
+  </div>
+
+  <div class="week-row">
+    <div class="day-cell sun">
+      <div class="day-num">30</div>
+    </div>
+    <div class="day-cell">
+      <div class="day-num">31</div>
+    </div>
+    <div class="day-cell empty"></div>
+    <div class="day-cell empty"></div>
+    <div class="day-cell empty"></div>
+    <div class="day-cell empty"></div>
+    <div class="day-cell empty"></div>
+  </div>
+
+</div>
+
+<script>
+  const blobs = document.querySelectorAll('.blob');
+  const depth = [26, 34, 20, 30]; // px range per blob, gives parallax feel
+  let targetX = 0, targetY = 0;
+
+  window.addEventListener('mousemove', (e) => {
+    targetX = (e.clientX / window.innerWidth - 0.5) * 2;   // -1 ~ 1
+    targetY = (e.clientY / window.innerHeight - 0.5) * 2;  // -1 ~ 1
+  });
+
+  function apply(){
+    blobs.forEach((blob, i) => {
+      const range = depth[i % depth.length];
+      const dx = targetX * range;
+      const dy = targetY * range;
+      blob.style.transform = `translate(${dx}px, ${dy}px)`;
+    });
+    requestAnimationFrame(apply);
+  }
+  apply();
+</script>
+
+</body>
+</html>
