@@ -34,15 +34,118 @@
     overflow-x:hidden;
   }
 
-  .blob{ position:fixed; border-radius:50%; filter:blur(60px); opacity:.88; z-index:0; transition:transform 0.6s cubic-bezier(0.22,1,0.36,1); will-change:transform; }
+  .blob{ position:fixed; border-radius:50%; filter:blur(60px); opacity:.88; z-index:0; will-change:transform, filter; }
 
   .vignette{
     position:fixed; inset:0; z-index:0; pointer-events:none;
     background:radial-gradient(ellipse at center, rgba(255,255,255,0) 0%, rgba(255,255,255,0) 50%, #ffffff 85%);
   }
-  .blob.b1{ width:260px; height:260px; background:#ffb46b; top:-60px; left:5%; }
-  .blob.b2{ width:220px; height:220px; background:#ffcf8a; top:20%; right:-60px; }
-  .blob.b3{ width:240px; height:240px; background:#ff9d7a; bottom:-60px; left:35%; }
+
+  .blob-field{ position:fixed; inset:0; z-index:0; transition:filter 0.2s linear; filter:url(#goo); }
+
+  /* 공통 오로라 색상 변환 & 형태 변형 애니메이션 */
+  .blob{
+    filter:none!important; opacity:.9; mix-blend-mode:screen;
+    background:radial-gradient(circle at 35% 35%,rgba(255,255,255,.4),rgba(255,180,80,.45) 35%,rgba(255,150,120,.18) 60%,transparent 100%);
+    border-radius:42% 58% 63% 37%/42% 40% 60% 58%;
+  }
+
+  /* --- Blob별 타원 궤도 Keyframes --- */
+  /* b1: 완만한 와이드 시계방향 타원 */
+  @keyframes floatA {
+    0%   { transform: translate(0px, 0px) rotate(0deg) scale(1); }
+    25%  { transform: translate(140px, -60px) rotate(15deg) scale(1.1); }
+    50%  { transform: translate(220px, 80px) rotate(5deg) scale(0.95); }
+    75%  { transform: translate(80px, 140px) rotate(-10deg) scale(1.05); }
+    100% { transform: translate(0px, 0px) rotate(0deg) scale(1); }
+  }
+
+  /* b2: 높은 대각선 반시계방향 타원 */
+  @keyframes floatB {
+    0%   { transform: translate(0px, 0px) rotate(0deg) scale(1); }
+    25%  { transform: translate(-100px, 120px) rotate(-20deg) scale(0.9); }
+    50%  { transform: translate(-180px, 40px) rotate(-10deg) scale(1.15); }
+    75%  { transform: translate(-90px, -80px) rotate(10deg) scale(1.0); }
+    100% { transform: translate(0px, 0px) rotate(0deg) scale(1); }
+  }
+
+  /* b3: 수평이 긴 하단 타원 */
+  @keyframes floatC {
+    0%   { transform: translate(0px, 0px) scale(1); }
+    33%  { transform: translate(-160px, -90px) scale(1.2); }
+    66%  { transform: translate(120px, -140px) scale(0.85); }
+    100% { transform: translate(0px, 0px) scale(1); }
+  }
+
+  /* b4: 8자 형태를 그리는 입체 타원 */
+  @keyframes floatD {
+    0%   { transform: translate(0px, 0px) scale(1); }
+    25%  { transform: translate(110px, 90px) scale(0.95); }
+    50%  { transform: translate(190px, -50px) scale(1.1); }
+    75%  { transform: translate(60px, -110px) scale(1.05); }
+    100% { transform: translate(0px, 0px) scale(1); }
+  }
+
+  /* b5: 상단 중앙 세로가 긴 수직 타원 */
+  @keyframes floatE {
+    0%   { transform: translate(0px, 0px) scale(1); }
+    30%  { transform: translate(80px, 180px) scale(1.15); }
+    70%  { transform: translate(-120px, 100px) scale(0.9); }
+    100% { transform: translate(0px, 0px) scale(1); }
+  }
+
+  /* b6: 우측 하단 왜곡된 타원 */
+  @keyframes floatF {
+    0%   { transform: translate(0px, 0px) scale(1); }
+    40%  { transform: translate(-150px, -120px) scale(1.2); }
+    70%  { transform: translate(-70px, 60px) scale(0.88); }
+    100% { transform: translate(0px, 0px) scale(1); }
+  }
+
+  /* 공통 형태/색상 변형 키프레임 */
+  @keyframes morph {
+    0%, 100% { border-radius:42% 58% 63% 37%/42% 40% 60% 58%; }
+    25% { border-radius:60% 40% 30% 70%/55% 65% 35% 45%; }
+    50% { border-radius:35% 65% 55% 45%/30% 70% 40% 60%; }
+    75% { border-radius:55% 45% 65% 35%/60% 35% 65% 40%; }
+  }
+  @keyframes aurora {
+    0% { filter:hue-rotate(0deg); }
+    50% { filter:hue-rotate(70deg); }
+    100% { filter:hue-rotate(360deg); }
+  }
+
+  /* --- Blob 개별 위치, 애니메이션 지정 (속도 28~55초, 랜덤 delay 적용) --- */
+  .blob.b1 {
+    width:260px; height:260px; background:#ffb46b; top:-60px; left:5%;
+    animation: morph 18s ease-in-out infinite, floatA 38s ease-in-out infinite, aurora 160s linear infinite;
+    animation-delay: 0s, -12s, 0s;
+  }
+  .blob.b2 {
+    width:220px; height:220px; background:#ffcf8a; top:20%; right:-60px;
+    animation: morph 22s ease-in-out infinite, floatB 45s ease-in-out infinite, aurora 160s linear infinite;
+    animation-delay: -5s, -28s, -40s;
+  }
+  .blob.b3 {
+    width:240px; height:240px; background:#ff9d7a; bottom:-60px; left:35%;
+    animation: morph 16s ease-in-out infinite, floatC 28s ease-in-out infinite, aurora 160s linear infinite;
+    animation-delay: -8s, -7s, -80s;
+  }
+  .blob.b4 {
+    width:200px; height:200px; background:#ffe27a; top:55%; left:-50px;
+    animation: morph 20s ease-in-out infinite, floatD 52s ease-in-out infinite, aurora 160s linear infinite;
+    animation-delay: -3s, -35s, -120s;
+  }
+  .blob.b5 {
+    width:190px; height:190px; background:#ff8fa3; top:2%; left:45%;
+    animation: morph 19s ease-in-out infinite, floatE 32s ease-in-out infinite, aurora 160s linear infinite;
+    animation-delay: -11s, -18s, -20s;
+  }
+  .blob.b6 {
+    width:210px; height:210px; background:#ffc94d; bottom:5%; right:8%;
+    animation: morph 24s ease-in-out infinite, floatF 48s ease-in-out infinite, aurora 160s linear infinite;
+    animation-delay: -2s, -41s, -60s;
+  }
 
   .calendar{
     position:relative; z-index:1;
@@ -84,8 +187,8 @@
   }
 
   .day-cell{
-    min-height:150px;
-    padding:9px 9px 30px 9px;
+    min-height:140px;
+    padding:9px 9px 28px 9px;
     border-radius:14px;
     background:rgba(255,255,255,0.72);
     border:1px solid rgba(255,255,255,0.85);
@@ -152,8 +255,12 @@
 </style>
 </head>
 <body>
+<svg width='0' height='0' style='position:absolute'><filter id='goo'><feGaussianBlur in='SourceGraphic' stdDeviation='28' result='b'/><feColorMatrix in='b' mode='matrix' values='1 0 0 0 0 0 1 0 0 0 0 0 1 0 0 0 0 0 38 -18'/></filter></svg>
 
-<div class="blob b1"></div><div class="blob b2"></div><div class="blob b3"></div>
+<div class="blob-field">
+  <div class="blob b1"></div><div class="blob b2"></div><div class="blob b3"></div>
+  <div class="blob b4"></div><div class="blob b5"></div><div class="blob b6"></div>
+</div>
 <div class="vignette"></div>
 
 <div class="calendar">
@@ -347,28 +454,6 @@
   </div>
 
 </div>
-
-<script>
-  const blobs = document.querySelectorAll('.blob');
-  const depth = [26, 34, 20, 30]; // px range per blob, gives parallax feel
-  let targetX = 0, targetY = 0;
-
-  window.addEventListener('mousemove', (e) => {
-    targetX = (e.clientX / window.innerWidth - 0.5) * 2;   // -1 ~ 1
-    targetY = (e.clientY / window.innerHeight - 0.5) * 2;  // -1 ~ 1
-  });
-
-  function apply(){
-    blobs.forEach((blob, i) => {
-      const range = depth[i % depth.length];
-      const dx = targetX * range;
-      const dy = targetY * range;
-      blob.style.transform = `translate(${dx}px, ${dy}px)`;
-    });
-    requestAnimationFrame(apply);
-  }
-  apply();
-</script>
 
 </body>
 </html>
